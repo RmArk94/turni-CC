@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Turni CC</title>
+  <style>
+    :root {
+      --navy: #0c1b33;
+      --navy-light: #162b4d;
+      --red: #c8102e;
+      --blue-sat: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #059669;
+      --amber: #d97706;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--red);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .month-nav { display: flex; align-items: center; gap: 10px; }
+    .month-title { font-size: 18px; font-weight: 700; text-transform: capitalize; min-width: 145px; text-align: center; }
+    .icon-btn {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .top-actions { display: flex; gap: 8px; }
+
+    /* Calendar */
+    .calendar-wrap { background: var(--card); padding: 8px 6px 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .day-cell {
+      min-height: 68px;
+      border-radius: 10px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      border: 1.5px solid transparent;
+      background: #f8fafc;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .day-cell.other-month { opacity: 0.35; background: transparent; }
+    .day-cell.selected { border-color: var(--navy); background: #e0ecff; }
+    .day-cell.today .day-num { background: var(--navy); color: #fff; border-radius: 99px; padding: 1px 6px; }
+    .day-num { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+    .day-cell.sat .day-num { color: var(--blue-sat); }
+    .day-cell.holiday .day-num { color: var(--red); }
+    .day-cell.today .day-num { color: #fff; }
+
+    .cell-time {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+      text-align: center;
+    }
+    .cell-badges {
+      display: flex;
+      gap: 2px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .badge {
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 3px;
+      border-radius: 4px;
+      color: #fff;
+    }
+    .b-se { background: #0284c7; }
+    .b-op { background: #7c3aed; }
+    .b-ro { background: var(--red); font-size: 9px; padding: 2px 5px; }
+    .b-abs { background: #64748b; }
+    .cell-euro {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: auto;
+    }
+
+    /* Day detail card */
+    .section { padding: 12px; }
+    .day-header {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: capitalize;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      margin-bottom: 10px;
+    }
+    .shift-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .shift-hours { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .shift-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .shift-right { text-align: right; }
+    .shift-euro { font-size: 17px; font-weight: 800; color: var(--green); }
+    .shift-ot { font-size: 12px; font-weight: 600; color: var(--navy-light); }
+    .pill-warn {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 5px;
+    }
+    .pill-ro {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Summary breakdown */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .sum-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .sum-label { color: var(--muted); font-size: 11px; }
+    .sum-val { font-size: 15px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+
+    /* Bottom bar + FAB */
+    .bottom-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 25;
+    }
+    .total-pill {
+      pointer-events: auto;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(12,27,51,0.35);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .total-pill .euro { color: #6ee7b7; font-size: 16px; }
+    .fab {
+      pointer-events: auto;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      font-size: 30px;
+      line-height: 1;
+      box-shadow: 0 6px 18px rgba(200,16,46,0.4);
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: none;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: block; }
+    .modal {
+      background: var(--bg);
+      min-height: 100%;
+      padding-bottom: 30px;
+    }
+    .modal-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--red);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-body { padding: 14px; }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .preset-btn {
+      white-space: nowrap;
+      border: 1.5px solid var(--navy);
+      background: #fff;
+      color: var(--navy);
+      padding: 7px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn.ro-btn { border-color: var(--red); color: var(--red); }
+
+    .field {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .field label { font-size: 14px; font-weight: 600; }
+    .field small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+    .field input[type="time"],
+    .field input[type="number"],
+    .field input[type="text"],
+    .field select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .field input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--navy);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-danger {
+      width: 100%;
+      background: #fee2e2;
+      color: var(--red);
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="month-nav">
+      <button class="icon-btn" onclick="changeMonth(-1)">‹</button>
+      <div class="month-title" id="monthTitle"></div>
+      <button class="icon-btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" title="Riepilogo" onclick="toggleSummary()">📊</button>
+      <button class="icon-btn" title="Impostazioni" onclick="openSettings()">⚙️</button>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="calendar-wrap">
+    <div class="weekdays">
+      <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div style="color:var(--blue-sat)">Sab</div><div style="color:var(--red)">Dom</div>
+    </div>
+    <div class="days-grid" id="daysGrid"></div>
+  </div>
+
+  <!-- Monthly Summary (toggleable) -->
+  <div class="section hidden" id="summarySection">
+    <div class="card">
+      <div class="day-header" style="margin-bottom:10px">
+        <span>Riepilogo Mensile</span>
+        <span id="summaryModeBadge" style="font-size:11px;color:var(--muted)"></span>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+    </div>
+  </div>
+
+  <!-- Selected Day Detail -->
+  <div class="section">
+    <div class="day-header">
+      <span id="selectedDayTitle"></span>
+      <span id="selectedDayBadge" style="font-size:11px;color:var(--muted)"></span>
+    </div>
+    <div id="dayDetailContainer"></div>
+  </div>
+
+  <!-- Bottom Floating Pill + FAB -->
+  <div class="bottom-bar">
+    <div class="total-pill" onclick="toggleSummary()">
+      <span id="pillHours">0h</span>
+      <span class="euro" id="pillEuro">0,00€</span>
+    </div>
+    <button class="fab" onclick="openShiftModal()">+</button>
+  </div>
+
+  <!-- Shift Modal -->
+  <div class="modal-backdrop" id="shiftModal">
+    <div class="modal">
+      <div class="modal-head">
+        <button class="icon-btn" onclick="closeModal('shiftModal')">✕</button>
+        <div class="modal-title" id="shiftModalTitle">Nuovo servizio</div>
+        <button class="icon-btn" onclick="saveShift()">💾</button>
+      </div>
+      <div class="modal-body">
+        <div class="preset-row">
+          <button class="preset-btn ro-btn" onclick="applyPreset('RO')">R.O. (-6h)</button>
+          <button class="preset-btn" onclick="applyPreset('07:30','13:30',true)">Mattina 07:30-13:30</button>
+          <button class="preset-btn" onclick="applyPreset('07:30','15:00',true)">Lunga 07:30-15:00</button>
+          <button class="preset-btn" onclick="applyPreset('13:30','19:30',true)">Pomeriggio 13:30-19:30</button>
+          <button class="preset-btn" onclick="applyPreset('22:00','06:00',true)">Notte 22:00-06:00</button>
+        </div>
+
+        <div class="field">
+          <label>R.O. (Recupero Ore)
+            <small>Scala 6 ore dal monte ore di straordinario</small>
+          </label>
+          <input type="checkbox" id="fRO" onchange="toggleROFields()" />
+        </div>
+
+        <div id="workFields">
+          <div class="field">
+            <label>Inizio servizio</label>
+            <input type="time" id="fStart" value="07:30" />
+          </div>
+          <div class="field">
+            <label>Fine servizio
+              <small>Oltre le 14:40 decurta 30 min per mensa</small>
+            </label>
+            <input type="time" id="fEnd" value="13:30" />
+          </div>
+          <div class="field">
+            <label>Servizio esterno (SE)</label>
+            <input type="checkbox" id="fSE" />
+          </div>
+          <div class="field">
+            <label>Ordine Pubblico (OP)</label>
+            <select id="fOP">
+              <option value="no">No</option>
+              <option value="sede">In sede</option>
+              <option value="fuori">Fuori sede</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Applica decurtazione mensa (-30m)
+              <small>Automatica se fine &gt; 14:40</small>
+            </label>
+            <input type="checkbox" id="fMensa" checked />
+          </div>
+          <div class="field">
+            <label>Assenza dal servizio</label>
+            <select id="fAbsence">
+              <option value="">Nessuna</option>
+              <option value="Riposo">Riposo settimanale</option>
+              <option value="Licenza">Licenza ordinaria</option>
+              <option value="Malattia">Malattia</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Note</label>
+          <input type="text" id="fNote" placeholder="Facoltative..." style="width:60%" />
+        </div>
+
+        <button class="btn-primary" onclick="saveShift()">Salva turno</button>
+        <button class="btn-danger hidden" id="btnDeleteShift" onclick="deleteShift()">Elimina turno</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+        <div class="modal-title">Impostazioni</div>
+        <button class="icon-btn" onclick="saveSettings()">💾</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Grado</label>
+          <select id="sGrade"></select>
+        </div>
+        <div class="field">
+          <label>Aliquota IRPEF (%)</label>
+          <select id="sIrpef">
+            <option value="23">23%</option>
+            <option value="25">25%</option>
+            <option value="27">27%</option>
+            <option value="35">35%</option>
+            <option value="38">38%</option>
+            <option value="43">43%</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Contributi previdenziali (%)
+            <small>Default INPS ~8,80%</small>
+          </label>
+          <input type="number" step="0.05" id="sInps" style="width:90px" />
+        </div>
+        <div class="field">
+          <label>Retribuzione</label>
+          <select id="sNet">
+            <option value="net">Netta</option>
+            <option value="gross">Lorda</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Indennità Servizio Esterno (€ lordi)</label>
+          <input type="number" step="0.10" id="sSE" style="width:90px" />
+        </div>
+        <div class="field">
+          <label>Indennità Notturna (€ lordi/ora)</label>
+          <input type="number" step="0.10" id="sNight" style="width:90px" />
+        </div>
+        <div class="field">
+          <label>Indennità Festiva (€ lordi)</label>
+          <input type="number" step="0.10" id="sFest" style="width:90px" />
+        </div>
+        <div class="field">
+          <label>OP in sede / fuori sede (€ lordi)</label>
+          <div style="display:flex;gap:6px">
+            <input type="number" step="0.50" id="sOPIn" style="width:68px" />
+            <input type="number" step="0.50" id="sOPOut" style="width:68px" />
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="saveSettings()">Salva impostazioni</button>
+        <button class="btn-primary" style="background:#334155" onclick="exportBackup()">Esporta Backup (JSON)</button>
+        <button class="btn-danger" style="background:#e2e8f0;color:#0f172a" onclick="importBackup()">Ripristina Backup</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Tariffe orarie lorde indicative CCNL Forze di Polizia (Feriale Diurno, Fer.Nott/Fest.Diurno, Fest.Nott)
+  const GRADES = {
+    "Carabiniere":               { fd: 12.90, fn: 14.60, fsn: 16.80 },
+    "Carabiniere Scelto":        { fd: 13.40, fn: 15.15, fsn: 17.45 },
+    "Appuntato":                 { fd: 13.85, fn: 15.65, fsn: 18.00 },
+    "Appuntato Scelto":          { fd: 14.35, fn: 16.20, fsn: 18.65 },
+    "Appuntato Scelto Q.S.":     { fd: 14.80, fn: 16.75, fsn: 19.25 },
+    "Vice Brigadiere":           { fd: 14.60, fn: 16.50, fsn: 19.00 },
+    "Brigadiere":                { fd: 15.15, fn: 17.15, fsn: 19.70 },
+    "Brigadiere Capo":           { fd: 15.70, fn: 17.75, fsn: 20.40 },
+    "Brigadiere Capo Q.S.":      { fd: 16.25, fn: 18.40, fsn: 21.15 },
+    "Maresciallo":               { fd: 15.80, fn: 17.90, fsn: 20.55 },
+    "Maresciallo Ordinario":     { fd: 16.40, fn: 18.55, fsn: 21.35 },
+    "Maresciallo Capo":          { fd: 17.05, fn: 19.30, fsn: 22.15 },
+    "Maresciallo Maggiore":      { fd: 17.85, fn: 20.20, fsn: 23.20 },
+    "Luogotenente":              { fd: 18.50, fn: 20.90, fsn: 24.05 },
+    "Luogotenente C.S.":         { fd: 19.20, fn: 21.70, fsn: 24.95 },
+    "Ufficiale (Ten. / Cap.)":   { fd: 21.50, fn: 24.30, fsn: 27.95 }
+  };
+
+  const DEFAULT_SETTINGS = {
+    grade: "Carabiniere Scelto",
+    irpef: 27,
+    inps: 8.80,
+    mode: "net",
+    seRate: 6.00,
+    nightRate: 4.10,
+    festRate: 12.00,
+    opIn: 13.00,
+    opOut: 26.00
+  };
+
+  let settings = JSON.parse(localStorage.getItem("cc_settings") || "null") || { ...DEFAULT_SETTINGS };
+  let shifts = JSON.parse(localStorage.getItem("cc_shifts") || "{}");
+
+  const today = new Date();
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+  let selectedDateStr = formatDateKey(today);
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function formatDateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+  function parseMin(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+  function fmtEur(val) { return val.toFixed(2).replace(".", ",") + "€"; }
+  function fmtHours(mins) {
+    const sign = mins < 0 ? "-" : "";
+    const abs = Math.abs(Math.round(mins));
+    const h = Math.floor(abs / 60);
+    const m = abs % 60;
+    return m ? `${sign}${h}h ${pad(m)}m` : `${sign}${h}h`;
+  }
+
+  // Calcolo Pasqua (algoritmo di Meeus) per festività mobili
+  function getEaster(year) {
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month, day);
+  }
+
+  function isItalianHoliday(dateObj) {
+    if (dateObj.getDay() === 0) return true; // Domenica
+    const y = dateObj.getFullYear(), m = dateObj.getMonth() + 1, d = dateObj.getDate();
+    const fixed = ["1-1","1-6","4-25","5-1","6-2","8-15","11-1","12-8","12-25","12-26"];
+    if (fixed.includes(`${m}-${d}`)) return true;
+    const easter = getEaster(y);
+    const pasquetta = new Date(easter); pasquetta.setDate(easter.getDate() + 1);
+    return dateObj.toDateString() === pasquetta.toDateString();
+  }
+
+  function toNet(gross) {
+    if (settings.mode === "gross") return gross;
+    const taxable = gross * (1 - settings.inps / 100);
+    return taxable * (1 - settings.irpef / 100);
+  }
+
+  // Calcola il singolo turno
+  function computeShift(dateStr, s) {
+    if (!s) return null;
+    if (s.isRO) {
+      return { isRO: true, otMins: -360, mensaCut: false, grossInd: 0, grossOT: 0, netTotal: 0, nightMins: 0 };
+    }
+    if (s.absence) {
+      return { isAbsence: true, otMins: 0, mensaCut: false, grossInd: 0, grossOT: 0, netTotal: 0, nightMins: 0 };
+    }
+
+    const startM = parseMin(s.start);
+    let endM = parseMin(s.end);
+    let crossesMidnight = false;
+    if (endM <= startM) { endM += 1440; crossesMidnight = true; }
+    const totalMins = endM - startM;
+
+    // Calcolo minuti notturni (22:00 - 06:00)
+    let nightMins = 0;
+    for (let t = startM; t < endM; t++) {
+      const mod = t % 1440;
+      if (mod >= 1320 || mod < 360) nightMins++;
+    }
+
+    // Straordinario oltre le 6 ore (360 min)
+    let rawOt = Math.max(0, totalMins - 360);
+    // REGOLA MENSA: se fine supera le 14:40 (880 min) e c'è straordinario, decurta 30 min
+    let mensaCut = false;
+    if (s.mensa !== false && !crossesMidnight && endM > 880 && rawOt > 0) {
+      rawOt = Math.max(0, rawOt - 30);
+      mensaCut = true;
+    }
+
+    const dateObj = new Date(dateStr + "T12:00:00");
+    const holiday = isItalianHoliday(dateObj);
+    const rate = GRADES[settings.grade] || GRADES["Carabiniere Scelto"];
+
+    // Fascia oraria dello straordinario
+    const endMod = endM % 1440;
+    const isNightOT = (endMod > 1320 || endMod <= 360 || crossesMidnight);
+    let otRate = rate.fd;
+    let otBand = "fd";
+    if (holiday && isNightOT) { otRate = rate.fsn; otBand = "fsn"; }
+    else if (holiday || isNightOT) { otRate = rate.fn; otBand = "fn"; }
+
+    const grossOT = (rawOt / 60) * otRate;
+
+    // Indennità
+    let grossInd = 0;
+    if (s.se && totalMins >= 180) grossInd += settings.seRate;
+    if (nightMins > 0) grossInd += (nightMins / 60) * settings.nightRate;
+    if (holiday && totalMins >= 180) grossInd += settings.festRate;
+    if (s.op === "sede") grossInd += settings.opIn;
+    if (s.op === "fuori") grossInd += settings.opOut;
+
+    const totalGross = grossOT + grossInd;
+    return {
+      isRO: false,
+      totalMins,
+      otMins: rawOt,
+      otBand,
+      mensaCut,
+      nightMins,
+      grossOT,
+      grossInd,
+      netTotal: toNet(totalGross)
+    };
+  }
+
+  // Calcolo totale del mese (con R.O. che scala dal monte ore straordinario!)
+  function computeMonth(year, month) {
+    const prefix = `${year}-${pad(month + 1)}-`;
+    let otBands = { fd: 0, fn: 0, fsn: 0 };
+    let roMins = 0;
+    let roCount = 0;
+    let seCount = 0;
+    let totalGrossInd = 0;
+
+    Object.keys(shifts).forEach(k => {
+      if (!k.startsWith(prefix)) return;
+      const s = shifts[k];
+      const res = computeShift(k, s);
+      if (!res) return;
+      if (res.isRO) {
+        roMins += 360;
+        roCount++;
+      } else if (!res.isAbsence) {
+        if (res.otMins > 0) otBands[res.otBand] += res.otMins;
+        totalGrossInd += res.grossInd;
+        if (s.se && res.totalMins >= 180) seCount++;
+      }
+    });
+
+    const totalRawOt = otBands.fd + otBands.fn + otBands.fsn;
+    const netOtMins = totalRawOt - roMins;
+
+    // Decurtiamo le ore di R.O. a partire dalla fascia feriale diurna
+    let remRO = roMins;
+    let paid = { ...otBands };
+    for (const band of ["fd", "fn", "fsn"]) {
+      const cut = Math.min(paid[band], remRO);
+      paid[band] -= cut;
+      remRO -= cut;
+    }
+
+    const rate = GRADES[settings.grade] || GRADES["Carabiniere Scelto"];
+    const paidGrossOT =
+      (paid.fd / 60) * rate.fd +
+      (paid.fn / 60) * rate.fn +
+      (paid.fsn / 60) * rate.fsn;
+
+    return {
+      netOtMins,
+      totalRawOt,
+      roCount,
+      seCount,
+      netOTMoney: toNet(paidGrossOT),
+      netIndMoney: toNet(totalGrossInd),
+      totalMoney: toNet(paidGrossOT + totalGrossInd)
+    };
+  }
+
+  function render() {
+    const monthDate = new Date(viewYear, viewMonth, 1);
+    document.getElementById("monthTitle").textContent =
+      monthDate.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+
+    const grid = document.getElementById("daysGrid");
+    grid.innerHTML = "";
+
+    const firstDow = (monthDate.getDay() + 6) % 7; // Lunedì = 0
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+    const todayKey = formatDateKey(today);
+
+    // Giorni mese precedente
+    for (let i = firstDow - 1; i >= 0; i--) {
+      const d = document.createElement("div");
+      d.className = "day-cell other-month";
+      d.innerHTML = `<div class="day-num">${prevMonthDays - i}</div>`;
+      grid.appendChild(d);
+    }
+
+    // Giorni mese corrente
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dObj = new Date(viewYear, viewMonth, day);
+      const key = formatDateKey(dObj);
+      const s = shifts[key];
+      const res = computeShift(key, s);
+
+      const cell = document.createElement("div");
+      let cls = "day-cell";
+      if (dObj.getDay() === 6) cls += " sat";
+      if (isItalianHoliday(dObj)) cls += " holiday";
+      if (key === todayKey) cls += " today";
+      if (key === selectedDateStr) cls += " selected";
+      cell.className = cls;
+      cell.onclick = () => { selectedDateStr = key; render(); };
+
+      let html = `<div class="day-num">${day}</div>`;
+      if (s) {
+        if (s.isRO) {
+          html += `<div class="cell-badges"><span class="badge b-ro">R.O.</span></div>`;
+          html += `<div class="cell-time" style="color:var(--red);margin-top:3px">-6h</div>`;
+        } else if (s.absence) {
+          html += `<div class="cell-badges"><span class="badge b-abs">${s.absence.slice(0,4)}</span></div>`;
+        } else {
+          html += `<div class="cell-time">${s.start}<br>${s.end}</div>`;
+          let badges = "";
+          if (s.se) badges += `<span class="badge b-se">SE</span>`;
+          if (s.op && s.op !== "no") badges += `<span class="badge b-op">OP</span>`;
+          if (badges) html += `<div class="cell-badges">${badges}</div>`;
+          if (res.netTotal > 0) html += `<div class="cell-euro">${fmtEur(res.netTotal)}</div>`;
+        }
+      }
+      cell.innerHTML = html;
+      grid.appendChild(cell);
+    }
+
+    renderDayDetail();
+    renderMonthTotals();
+  }
+
+  function renderDayDetail() {
+    const dObj = new Date(selectedDateStr + "T12:00:00");
+    document.getElementById("selectedDayTitle").textContent =
+      dObj.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    document.getElementById("selectedDayBadge").textContent =
+      isItalianHoliday(dObj) ? "Festivo" : (dObj.getDay() === 6 ? "Sabato" : "Feriale");
+
+    const box = document.getElementById("dayDetailContainer");
+    const s = shifts[selectedDateStr];
+    if (!s) {
+      box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px">
+        Nessun servizio inserito. Tocca <b>+</b> per aggiungere un turno o un R.O.
+      </div>`;
+      return;
+    }
+
+    const res = computeShift(selectedDateStr, s);
+    if (s.isRO) {
+      box.innerHTML = `<div class="card" onclick="openShiftModal()">
+        <div class="shift-row">
+          <div>
+            <span class="pill-ro">R.O. - Recupero Ore</span>
+            <div class="shift-meta">${s.note || "Recupero ore da monte straordinario"}</div>
+          </div>
+          <div class="shift-right">
+            <div class="shift-euro" style="color:var(--red)">-6h 00m</div>
+          </div>
+        </div>
+      </div>`;
+      return;
+    }
+
+    if (s.absence) {
+      box.innerHTML = `<div class="card" onclick="openShiftModal()">
+        <div class="shift-row">
+          <div>
+            <div class="shift-hours">${s.absence}</div>
+            <div class="shift-meta">${s.note || "Assenza dal servizio"}</div>
+          </div>
+        </div>
+      </div>`;
+      return;
+    }
+
+    const tags = [];
+    if (s.se) tags.push("Servizio Esterno");
+    if (s.op === "sede") tags.push("OP in sede");
+    if (s.op === "fuori") tags.push("OP fuori sede");
+    if (res.nightMins > 0) tags.push(`Notturno ${fmtHours(res.nightMins)}`);
+
+    box.innerHTML = `<div class="card" onclick="openShiftModal()">
+      <div class="shift-row">
+        <div>
+          <div class="shift-hours">${s.start} – ${s.end}</div>
+          <div class="shift-meta">${tags.join(" · ") || "Servizio ordinario"}</div>
+          ${res.mensaCut ? `<div class="pill-warn">🍽️ Decurtati 30m mensa (&gt;14:40)</div>` : ""}
+          ${s.note ? `<div class="shift-meta">📝 ${s.note}</div>` : ""}
+        </div>
+        <div class="shift-right">
+          <div class="shift-euro">${fmtEur(res.netTotal)}</div>
+          <div class="shift-ot">Straord: ${fmtHours(res.otMins)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderMonthTotals() {
+    const m = computeMonth(viewYear, viewMonth);
+    document.getElementById("pillHours").textContent = `Str: ${fmtHours(m.netOtMins)}`;
+    document.getElementById("pillEuro").textContent = fmtEur(m.totalMoney);
+
+    document.getElementById("summaryModeBadge").textContent =
+      `${settings.grade} · IRPEF ${settings.irpef}% (${settings.mode === "net" ? "Netto" : "Lordo"})`;
+
+    document.getElementById("summaryGrid").innerHTML = `
+      <div class="sum-box"><div class="sum-label">Monte Ore Straord.</div><div class="sum-val">${fmtHours(m.netOtMins)}</div></div>
+      <div class="sum-box"><div class="sum-label">Totale Stimato</div><div class="sum-val" style="color:var(--green)">${fmtEur(m.totalMoney)}</div></div>
+      <div class="sum-box"><div class="sum-label">Straordinario €</div><div class="sum-val">${fmtEur(m.netOTMoney)}</div></div>
+      <div class="sum-box"><div class="sum-label">Indennità (SE/OP/Nott)</div><div class="sum-val">${fmtEur(m.netIndMoney)}</div></div>
+      <div class="sum-box"><div class="sum-label">R.O. inseriti</div><div class="sum-val" style="color:var(--red)">${m.roCount} (-${m.roCount * 6}h)</div></div>
+      <div class="sum-box"><div class="sum-label">Servizi Esterni</div><div class="sum-val">${m.seCount}</div></div>
+    `;
+  }
+
+  function changeMonth(delta) {
+    viewMonth += delta;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    selectedDateStr = `${viewYear}-${pad(viewMonth + 1)}-01`;
+    render();
+  }
+
+  function toggleSummary() {
+    document.getElementById("summarySection").classList.toggle("hidden");
+  }
+
+  // Shift Modal
+  function openShiftModal() {
+    const s = shifts[selectedDateStr];
+    document.getElementById("shiftModalTitle").textContent = s ? "Modifica servizio" : "Nuovo servizio";
+    document.getElementById("fRO").checked = s ? !!s.isRO : false;
+    document.getElementById("fStart").value = (s && s.start) ? s.start : "07:30";
+    document.getElementById("fEnd").value = (s && s.end) ? s.end : "13:30";
+    document.getElementById("fSE").checked = s ? !!s.se : false;
+    document.getElementById("fOP").value = (s && s.op) ? s.op : "no";
+    document.getElementById("fMensa").checked = s ? (s.mensa !== false) : true;
+    document.getElementById("fAbsence").value = (s && s.absence) ? s.absence : "";
+    document.getElementById("fNote").value = (s && s.note) ? s.note : "";
+    document.getElementById("btnDeleteShift").classList.toggle("hidden", !s);
+    toggleROFields();
+    document.getElementById("shiftModal").classList.add("open");
+  }
+
+  function toggleROFields() {
+    const isRO = document.getElementById("fRO").checked;
+    document.getElementById("workFields").classList.toggle("hidden", isRO);
+  }
+
+  function applyPreset(start, end, se) {
+    if (start === "RO") {
+      document.getElementById("fRO").checked = true;
+      toggleROFields();
+      return;
+    }
+    document.getElementById("fRO").checked = false;
+    toggleROFields();
+    document.getElementById("fStart").value = start;
+    document.getElementById("fEnd").value = end;
+    document.getElementById("fSE").checked = !!se;
+    document.getElementById("fAbsence").value = "";
+  }
+
+  function saveShift() {
+    const isRO = document.getElementById("fRO").checked;
+    shifts[selectedDateStr] = {
+      isRO,
+      start: document.getElementById("fStart").value,
+      end: document.getElementById("fEnd").value,
+      se: document.getElementById("fSE").checked,
+      op: document.getElementById("fOP").value,
+      mensa: document.getElementById("fMensa").checked,
+      absence: document.getElementById("fAbsence").value,
+      note: document.getElementById("fNote").value.trim()
+    };
+    localStorage.setItem("cc_shifts", JSON.stringify(shifts));
+    closeModal("shiftModal");
+    render();
+  }
+
+  function deleteShift() {
+    delete shifts[selectedDateStr];
+    localStorage.setItem("cc_shifts", JSON.stringify(shifts));
+    closeModal("shiftModal");
+    render();
+  }
+
+  // Settings Modal
+  function openSettings() {
+    const gSel = document.getElementById("sGrade");
+    gSel.innerHTML = Object.keys(GRADES).map(g => `<option value="${g}">${g}</option>`).join("");
+    gSel.value = settings.grade;
+    document.getElementById("sIrpef").value = settings.irpef;
+    document.getElementById("sInps").value = settings.inps;
+    document.getElementById("sNet").value = settings.mode;
+    document.getElementById("sSE").value = settings.seRate;
+    document.getElementById("sNight").value = settings.nightRate;
+    document.getElementById("sFest").value = settings.festRate;
+    document.getElementById("sOPIn").value = settings.opIn;
+    document.getElementById("sOPOut").value = settings.opOut;
+    document.getElementById("settingsModal").classList.add("open");
+  }
+
+  function saveSettings() {
+    settings = {
+      grade: document.getElementById("sGrade").value,
+      irpef: Number(document.getElementById("sIrpef").value),
+      inps: Number(document.getElementById("sInps").value),
+      mode: document.getElementById("sNet").value,
+      seRate: Number(document.getElementById("sSE").value),
+      nightRate: Number(document.getElementById("sNight").value),
+      festRate: Number(document.getElementById("sFest").value),
+      opIn: Number(document.getElementById("sOPIn").value),
+      opOut: Number(document.getElementById("sOPOut").value)
+    };
+    localStorage.setItem("cc_settings", JSON.stringify(settings));
+    closeModal("settingsModal");
+    render();
+  }
+
+  function exportBackup() {
+    const data = JSON.stringify({ settings, shifts }, null, 2);
+    navigator.clipboard?.writeText(data);
+    alert("Backup copiato negli appunti! Incollalo nelle note o su un file per salvarlo.");
+  }
+
+  function importBackup() {
+    const raw = prompt("Incolla qui il testo del backup JSON:");
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed.settings) settings = parsed.settings;
+      if (parsed.shifts) shifts = parsed.shifts;
+      localStorage.setItem("cc_settings", JSON.stringify(settings));
+      localStorage.setItem("cc_shifts", JSON.stringify(shifts));
+      closeModal("settingsModal");
+      render();
+      alert("Backup ripristinato!");
+    } catch (e) {
+      alert("JSON non valido.");
+    }
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  render();
+</script>
+</body>
+</html>
