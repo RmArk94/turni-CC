@@ -16,7 +16,6 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --green: #059669;
-      --amber: #d97706;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,7 +27,6 @@
       padding-bottom: 92px;
     }
 
-    /* Header */
     .topbar {
       background: var(--navy);
       color: #fff;
@@ -57,7 +55,6 @@
     }
     .top-actions { display: flex; gap: 8px; }
 
-    /* Calendar */
     .calendar-wrap { background: var(--card); padding: 8px 6px 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     .weekdays {
       display: grid;
@@ -74,7 +71,7 @@
       gap: 4px;
     }
     .day-cell {
-      min-height: 68px;
+      min-height: 70px;
       border-radius: 10px;
       padding: 4px 2px;
       display: flex;
@@ -127,7 +124,6 @@
       margin-top: auto;
     }
 
-    /* Day detail card */
     .section { padding: 12px; }
     .day-header {
       font-size: 14px;
@@ -177,7 +173,6 @@
       border-radius: 6px;
     }
 
-    /* Summary breakdown */
     .summary-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -193,7 +188,6 @@
     .sum-label { color: var(--muted); font-size: 11px; }
     .sum-val { font-size: 15px; font-weight: 800; color: var(--navy); margin-top: 2px; }
 
-    /* Bottom bar + FAB */
     .bottom-bar {
       position: fixed;
       bottom: 14px;
@@ -234,7 +228,6 @@
       cursor: pointer;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -343,7 +336,6 @@
 </head>
 <body>
 
-  <!-- Top Bar -->
   <div class="topbar">
     <div class="month-nav">
       <button class="icon-btn" onclick="changeMonth(-1)">‹</button>
@@ -356,7 +348,6 @@
     </div>
   </div>
 
-  <!-- Calendar -->
   <div class="calendar-wrap">
     <div class="weekdays">
       <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div style="color:var(--blue-sat)">Sab</div><div style="color:var(--red)">Dom</div>
@@ -364,7 +355,6 @@
     <div class="days-grid" id="daysGrid"></div>
   </div>
 
-  <!-- Monthly Summary (toggleable) -->
   <div class="section hidden" id="summarySection">
     <div class="card">
       <div class="day-header" style="margin-bottom:10px">
@@ -375,7 +365,6 @@
     </div>
   </div>
 
-  <!-- Selected Day Detail -->
   <div class="section">
     <div class="day-header">
       <span id="selectedDayTitle"></span>
@@ -384,7 +373,6 @@
     <div id="dayDetailContainer"></div>
   </div>
 
-  <!-- Bottom Floating Pill + FAB -->
   <div class="bottom-bar">
     <div class="total-pill" onclick="toggleSummary()">
       <span id="pillHours">0h</span>
@@ -393,7 +381,6 @@
     <button class="fab" onclick="openShiftModal()">+</button>
   </div>
 
-  <!-- Shift Modal -->
   <div class="modal-backdrop" id="shiftModal">
     <div class="modal">
       <div class="modal-head">
@@ -442,7 +429,7 @@
           </div>
           <div class="field">
             <label>Applica decurtazione mensa (-30m)
-              <small>Automatica se fine &gt; 14:40</small>
+              <small>Automatica se turno iniziato prima delle 14:00 e fine &gt; 14:40</small>
             </label>
             <input type="checkbox" id="fMensa" checked />
           </div>
@@ -468,7 +455,6 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-head">
@@ -533,7 +519,6 @@
   </div>
 
 <script>
-  // Tariffe orarie lorde indicative CCNL Forze di Polizia (Feriale Diurno, Fer.Nott/Fest.Diurno, Fest.Nott)
   const GRADES = {
     "Carabiniere":               { fd: 12.90, fn: 14.60, fsn: 16.80 },
     "Carabiniere Scelto":        { fd: 13.40, fn: 15.15, fsn: 17.45 },
@@ -585,7 +570,6 @@
     return m ? `${sign}${h}h ${pad(m)}m` : `${sign}${h}h`;
   }
 
-  // Calcolo Pasqua (algoritmo di Meeus) per festività mobili
   function getEaster(year) {
     const a = year % 19, b = Math.floor(year / 100), c = year % 100;
     const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
@@ -598,7 +582,7 @@
   }
 
   function isItalianHoliday(dateObj) {
-    if (dateObj.getDay() === 0) return true; // Domenica
+    if (dateObj.getDay() === 0) return true;
     const y = dateObj.getFullYear(), m = dateObj.getMonth() + 1, d = dateObj.getDate();
     const fixed = ["1-1","1-6","4-25","5-1","6-2","8-15","11-1","12-8","12-25","12-26"];
     if (fixed.includes(`${m}-${d}`)) return true;
@@ -613,7 +597,6 @@
     return taxable * (1 - settings.irpef / 100);
   }
 
-  // Calcola il singolo turno
   function computeShift(dateStr, s) {
     if (!s) return null;
     if (s.isRO) {
@@ -629,18 +612,15 @@
     if (endM <= startM) { endM += 1440; crossesMidnight = true; }
     const totalMins = endM - startM;
 
-    // Calcolo minuti notturni (22:00 - 06:00)
     let nightMins = 0;
     for (let t = startM; t < endM; t++) {
       const mod = t % 1440;
       if (mod >= 1320 || mod < 360) nightMins++;
     }
 
-    // Straordinario oltre le 6 ore (360 min)
     let rawOt = Math.max(0, totalMins - 360);
-    // REGOLA MENSA: se fine supera le 14:40 (880 min) e c'è straordinario, decurta 30 min
     let mensaCut = false;
-    if (s.mensa !== false && !crossesMidnight && endM > 880 && rawOt > 0) {
+    if (s.mensa !== false && !crossesMidnight && startM < 840 && endM > 880 && rawOt > 0) {
       rawOt = Math.max(0, rawOt - 30);
       mensaCut = true;
     }
@@ -649,7 +629,6 @@
     const holiday = isItalianHoliday(dateObj);
     const rate = GRADES[settings.grade] || GRADES["Carabiniere Scelto"];
 
-    // Fascia oraria dello straordinario
     const endMod = endM % 1440;
     const isNightOT = (endMod > 1320 || endMod <= 360 || crossesMidnight);
     let otRate = rate.fd;
@@ -659,7 +638,6 @@
 
     const grossOT = (rawOt / 60) * otRate;
 
-    // Indennità
     let grossInd = 0;
     if (s.se && totalMins >= 180) grossInd += settings.seRate;
     if (nightMins > 0) grossInd += (nightMins / 60) * settings.nightRate;
@@ -681,7 +659,6 @@
     };
   }
 
-  // Calcolo totale del mese (con R.O. che scala dal monte ore straordinario!)
   function computeMonth(year, month) {
     const prefix = `${year}-${pad(month + 1)}-`;
     let otBands = { fd: 0, fn: 0, fsn: 0 };
@@ -708,7 +685,6 @@
     const totalRawOt = otBands.fd + otBands.fn + otBands.fsn;
     const netOtMins = totalRawOt - roMins;
 
-    // Decurtiamo le ore di R.O. a partire dalla fascia feriale diurna
     let remRO = roMins;
     let paid = { ...otBands };
     for (const band of ["fd", "fn", "fsn"]) {
@@ -742,12 +718,11 @@
     const grid = document.getElementById("daysGrid");
     grid.innerHTML = "";
 
-    const firstDow = (monthDate.getDay() + 6) % 7; // Lunedì = 0
+    const firstDow = (monthDate.getDay() + 6) % 7;
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
     const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
     const todayKey = formatDateKey(today);
 
-    // Giorni mese precedente
     for (let i = firstDow - 1; i >= 0; i--) {
       const d = document.createElement("div");
       d.className = "day-cell other-month";
@@ -755,7 +730,6 @@
       grid.appendChild(d);
     }
 
-    // Giorni mese corrente
     for (let day = 1; day <= daysInMonth; day++) {
       const dObj = new Date(viewYear, viewMonth, day);
       const key = formatDateKey(dObj);
@@ -891,7 +865,6 @@
     document.getElementById("summarySection").classList.toggle("hidden");
   }
 
-  // Shift Modal
   function openShiftModal() {
     const s = shifts[selectedDateStr];
     document.getElementById("shiftModalTitle").textContent = s ? "Modifica servizio" : "Nuovo servizio";
@@ -951,7 +924,6 @@
     render();
   }
 
-  // Settings Modal
   function openSettings() {
     const gSel = document.getElementById("sGrade");
     gSel.innerHTML = Object.keys(GRADES).map(g => `<option value="${g}">${g}</option>`).join("");
