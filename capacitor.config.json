@@ -1,0 +1,8 @@
+{
+  "appId": "it.cc.zuppometro",
+  "appName": "Turni CC",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
